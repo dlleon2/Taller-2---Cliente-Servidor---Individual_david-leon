@@ -84,14 +84,10 @@ cd ClienteServidor
 
 ### 2. Configurar la base de datos
 
-Edita `config/database.php` con tus credenciales de PostgreSQL:
+Las credenciales se leen de variables de entorno (por defecto: `localhost`, `5432`, `gimnasio_db`, usuario `postgres`, sin contraseña):
 
-```php
-private const DB_HOST = 'localhost';
-private const DB_NAME = 'gimnasio_db';
-private const DB_USER = 'postgres';
-private const DB_PASS = 'tu_contraseña';
-private const DB_PORT = '5432';
+```bash
+export DB_HOST=localhost DB_PORT=5432 DB_NAME=gimnasio_db DB_USER=postgres DB_PASS=tu_contraseña
 ```
 
 ### 3. Crear la base de datos
@@ -176,6 +172,30 @@ RewriteRule ^(.*)$ index.php [QSA,L]
 - Relación con miembros y tipos de membresía
 - Historial de pagos
 
+### Módulos nuevos
+
+| Módulo | Controlador | Qué hace |
+|---|---|---|
+| **Servicios** | `service` | CRUD de servicios (entrenamiento personal, nutrición, sauna) con precio, duración y estado |
+| **Casilleros** | `locker` | CRUD, asignar a un miembro con fecha límite, liberar, filtrar por estado. Reglas: un casillero por miembro; uno en mantenimiento no se asigna; uno ocupado no se elimina |
+| **Rutinas de ejercicios** | `routine` | Rutinas por miembro o plantillas generales, nivel y días por semana; ejercicios por día con series, repeticiones y descanso |
+| **Alimentación - dieta semanal** | `diet` | Plan semanal por miembro (inicia en lunes) con meta de kcal; comidas de Lunes a Domingo en una tabla semanal con total de kcal por día |
+| **Accesos** | `access` | Registro de entrada/salida. El SERVIDOR **permite o deniega** el acceso: miembro activo, membresía vigente (último pago + duración) y que no esté ya dentro. Guarda también los intentos denegados con su motivo |
+| **Productos** | `product` | CRUD de productos por categoría, entradas/salidas de stock (sin permitir stock negativo) y alerta de stock bajo |
+
+Todos siguen el mismo flujo Cliente-Servidor/MVC: `public/index.php` (router) → `controllers/` → `models/` → PostgreSQL → `views/`.
+
+### Seguridad agregada en los módulos nuevos
+
+- Consultas 100 % con *prepared statements* (sin `->query()`).
+- Toda salida en las vistas pasa por `htmlspecialchars()` (protección XSS).
+- Token **CSRF** en todos los formularios POST (`config/Csrf.php`); sin token válido el servidor responde 403.
+- Eliminar/modificar solo por **POST** (un GET a `delete` responde 405).
+- Validación de todos los datos en el servidor (rangos, fechas, listas cerradas de valores).
+- Router: el nombre de la acción solo admite letras y solo se ejecutan métodos públicos.
+- Cabeceras `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`; cookie de sesión `HttpOnly` + `SameSite=Strict`.
+- Credenciales de BD por variables de entorno (`DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASS`); los errores no muestran detalles internos al cliente.
+
 ## 🔄 Flujo de Comunicación Cliente-Servidor
 
 ```
@@ -240,6 +260,27 @@ El proyecto incluye un pipeline completo de DevSecOps con GitHub Actions:
 - ✅ **Deploy**: Pipeline de despliegue automatizado
 
 Consulta `DEVSECOPS.md` para más detalles sobre el pipeline CI/CD.
+
+## 🐳 Demostración en dos nodos con Docker (recomendado)
+
+```bash
+docker compose up -d --build
+```
+
+| Nodo | Contenedor | IP | URL |
+|---|---|---|---|
+| CLIENTE (nginx) | `nodo-cliente` | 172.28.0.10 | http://localhost:8081 |
+| SERVIDOR (Apache + PHP) | `nodo-servidor` | 172.28.0.20 | http://localhost:8080 |
+| Base de datos | `gimnasio-db` | 172.28.0.30 | (solo red interna y 127.0.0.1:5433) |
+
+Entra por el **nodo cliente** (puerto 8081). El pie de cada página muestra la IP del nodo servidor y la IP desde la que llegó la petición (el nodo cliente). Para ver el tráfico en vivo:
+
+```bash
+docker compose logs -f servidor        # cada línea muestra la petición llegando desde 172.28.0.10
+docker network inspect gimnasio-cliente-servidor_red_gimnasio   # IPs de los nodos
+```
+
+Para dos computadoras reales en la misma red Wi-Fi, ver `EVIDENCIA_CLIENTE_SERVIDOR.md`.
 
 ## 🖥️ Despliegue en Dos Nodos
 

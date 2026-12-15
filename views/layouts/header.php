@@ -15,6 +15,12 @@
                 <a href="/index.php?controller=member&action=index" class="nav-link">Miembros</a>
                 <a href="/index.php?controller=class&action=index" class="nav-link">Clases</a>
                 <a href="/index.php?controller=payment&action=index" class="nav-link">Pagos</a>
+                <a href="/index.php?controller=service&action=index" class="nav-link">Servicios</a>
+                <a href="/index.php?controller=locker&action=index" class="nav-link">Casilleros</a>
+                <a href="/index.php?controller=routine&action=index" class="nav-link">Rutinas</a>
+                <a href="/index.php?controller=diet&action=index" class="nav-link">Dietas</a>
+                <a href="/index.php?controller=access&action=index" class="nav-link">Accesos</a>
+                <a href="/index.php?controller=product&action=index" class="nav-link">Productos</a>
             </nav>
         </div>
     </header>
@@ -27,9 +33,13 @@
                 $messages = [
                     'created' => 'Registro creado exitosamente',
                     'updated' => 'Registro actualizado exitosamente',
-                    'deleted' => 'Registro eliminado exitosamente'
+                    'deleted' => 'Registro eliminado exitosamente',
+                    'access_granted' => 'Acceso PERMITIDO: entrada registrada',
+                    'checkout' => 'Salida registrada',
+                    'released' => 'Casillero liberado',
+                    'stock' => 'Stock actualizado'
                 ];
-                echo $messages[$_GET['success']] ?? 'Operación exitosa';
+                echo htmlspecialchars($messages[$_GET['success']] ?? 'Operación exitosa');
                 ?>
             </div>
         <?php endif; ?>
@@ -39,9 +49,15 @@
                 <?php
                 $messages = [
                     'not_found' => 'Registro no encontrado',
-                    'delete_failed' => 'Error al eliminar el registro'
+                    'delete_failed' => 'Error al eliminar el registro',
+                    'access_denied' => 'Acceso DENEGADO',
+                    'stock' => 'No hay stock suficiente para esa salida',
+                    'in_use' => 'No se puede eliminar: el registro está en uso'
                 ];
-                echo $messages[$_GET['error']] ?? 'Ha ocurrido un error';
+                echo htmlspecialchars($messages[$_GET['error']] ?? 'Ha ocurrido un error');
+                if (!empty($_GET['reason'])) {
+                    echo ' — ' . htmlspecialchars($_GET['reason']);
+                }
                 ?>
             </div>
         <?php endif; ?>

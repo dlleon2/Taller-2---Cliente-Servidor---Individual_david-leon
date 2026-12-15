@@ -16,6 +16,19 @@
 
 // Configuración de rutas base
 define('BASE_PATH', dirname(__DIR__));
+
+// SEGURIDAD: cabeceras HTTP que el SERVIDOR envía al CLIENTE
+header('X-Frame-Options: DENY');
+header('X-Content-Type-Options: nosniff');
+header('Referrer-Policy: same-origin');
+
+// SEGURIDAD: sesión con cookie HttpOnly y SameSite (necesaria para el token CSRF)
+session_set_cookie_params([
+    'httponly' => true,
+    'samesite' => 'Strict',
+    'secure' => (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off'),
+]);
+session_start();
 define('PUBLIC_PATH', __DIR__);
 
 // Autocarga de clases
@@ -42,12 +55,26 @@ $action = $_GET['action'] ?? 'index';
 $controllers = [
     'member' => 'MemberController',
     'class' => 'ClassController',
-    'payment' => 'PaymentController'
+    'payment' => 'PaymentController',
+    // Módulos nuevos
+    'service' => 'ServiceController',
+    'locker' => 'LockerController',
+    'routine' => 'RoutineController',
+    'diet' => 'DietController',
+    'access' => 'AccessController',
+    'product' => 'ProductController'
 ];
 
 // SERVIDOR: Valida que el controlador existe
-if (!isset($controllers[$controllerName])) {
+if (!is_string($controllerName) || !isset($controllers[$controllerName])) {
+    http_response_code(404);
     die('Controlador no encontrado');
+}
+
+// SEGURIDAD: el nombre de la acción solo puede tener letras
+if (!is_string($action) || !preg_match('/^[a-zA-Z]+$/', $action)) {
+    http_response_code(400);
+    die('Acción no válida');
 }
 
 $controllerClass = $controllers[$controllerName];
@@ -61,9 +88,10 @@ if (!class_exists($controllerClass)) {
 try {
     $controller = new $controllerClass();
     
-    // SERVIDOR: Valida que el método existe
-    if (!method_exists($controller, $action)) {
-        die('Acción no encontrada: ' . $action);
+    // SERVIDOR: Valida que el método existe y es público
+    if (!is_callable([$controller, $action])) {
+        http_response_code(404);
+        die('Acción no encontrada: ' . htmlspecialchars($action));
     }
     
     // SERVIDOR: Ejecuta la acción del controlador
@@ -73,8 +101,11 @@ try {
     // - Redirigir al CLIENTE a otra página
     $controller->$action();
     
-} catch (Exception $e) {
+} catch (Throwable $e) {
     // SERVIDOR: Maneja errores y envía respuesta al CLIENTE
-    die('Error del servidor: ' . $e->getMessage());
+    // SEGURIDAD: el detalle se registra en el log, no se muestra al CLIENTE
+    error_log('Error del servidor: ' . $e->getMessage());
+    http_response_code(500);
+    die('Error del servidor. Intente nuevamente.');
 }
 

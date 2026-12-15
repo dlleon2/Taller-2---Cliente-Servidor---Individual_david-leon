@@ -333,3 +333,29 @@ body {
     }
 }
 
+
+/* ===== Estilos de los módulos nuevos ===== */
+.nav { flex-wrap: wrap; gap: 0.25rem; justify-content: flex-end; }
+.nav-link { padding: 0.5rem 0.7rem; }
+.logo { white-space: nowrap; margin-right: 1rem; }
+.badge-danger { background-color: #fee2e2; color: #991b1b; }
+.badge-info { background-color: #dbeafe; color: #1e40af; }
+.inline-form { display: inline; }
+.filters { display: flex; gap: 1rem; align-items: end; margin-bottom: 1rem; flex-wrap: wrap; }
+.filters .form-group { margin-bottom: 0; }
+.stats { display: flex; gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+.stat-card { background: #fff; border-radius: 8px; box-shadow: var(--shadow); padding: 1rem 1.5rem; min-width: 160px; }
+.stat-card .stat-value { font-size: 1.75rem; font-weight: 700; }
+.stat-card .stat-label { font-size: 0.85rem; color: #6b7280; }
+.detail-card { background: #fff; border-radius: 8px; box-shadow: var(--shadow); padding: 1.25rem 1.5rem; margin-bottom: 1.5rem; }
+.detail-card p { margin: 0.25rem 0; }
+.week-grid { width: 100%; border-collapse: collapse; background: #fff; box-shadow: var(--shadow); margin-bottom: 1.5rem; font-size: 0.9rem; }
+.week-grid th, .week-grid td { border: 1px solid #e5e7eb; padding: 0.5rem; vertical-align: top; }
+.week-grid th { background: #f3f4f6; }
+.meal { margin-bottom: 0.4rem; }
+.meal small { color: #6b7280; }
+.form-row { display: flex; gap: 1rem; flex-wrap: wrap; }
+.form-row .form-group { flex: 1; min-width: 140px; }
+.form-wide { max-width: 900px; }
+.node-info { margin-top: 0.5rem; opacity: 0.9; }
+.btn-link { background: none; border: none; color: #dc2626; cursor: pointer; padding: 0; font-size: 0.85rem; }

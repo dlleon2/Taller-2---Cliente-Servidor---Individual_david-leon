@@ -261,6 +261,10 @@ El proyecto incluye un pipeline completo de DevSecOps con GitHub Actions:
 
 Consulta `DEVSECOPS.md` para más detalles sobre el pipeline CI/CD.
 
+## 🎬 Video de demostración
+
+[`evidencia/Video_Cliente_Servidor_David_Leon.mp4`](evidencia/Video_Cliente_Servidor_David_Leon.mp4): ejecución en dos nodos (cliente 172.28.0.10 → servidor 172.28.0.20), los 6 módulos funcionando y los resultados del pipeline DevSecOps.
+
 ## 🐳 Demostración en dos nodos con Docker (recomendado)
 
 ```bash
